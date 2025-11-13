@@ -5,6 +5,8 @@ import { Routes, Route, Link as RouterLink, useLocation } from "react-router-dom
 import HomePage from "./pages/HomePage";
 import GalleryPage from "./pages/GalleryPage";
 import StorePage from "./pages/StorePage";
+import AboutPage from "./pages/AboutPage";
+import AdminPage from "./pages/AdminPage";
 import "./index.css";
 
 const App: React.FC = () => {
@@ -23,7 +25,19 @@ const App: React.FC = () => {
       if (element) {
         // Small delay to ensure the page has fully rendered
         setTimeout(() => {
-          element.scrollIntoView({ behavior: 'smooth' });
+          // Get the navbar height to offset the scroll
+          // Navbar is approximately 80px on mobile, 100px on tablet, 120-125px on desktop
+          const navbarHeight = window.innerWidth >= 1024 ? 125 : window.innerWidth >= 768 ? 100 : 80;
+          
+          // Calculate the position to scroll to (element position minus navbar height)
+          const elementPosition = element.getBoundingClientRect().top + window.pageYOffset;
+          const offsetPosition = elementPosition - navbarHeight - 20; // Extra 20px padding
+          
+          // Scroll to the calculated position
+          window.scrollTo({
+            top: offsetPosition,
+            behavior: 'smooth'
+          });
         }, 100);
       }
     }
@@ -33,7 +47,9 @@ const App: React.FC = () => {
     <Routes>
       <Route path="/" element={<HomePage />} />
       <Route path="/gallery" element={<GalleryPage />} />
-      <Route path="/store" element={<StorePage />} />
+      <Route path="/shop" element={<StorePage />} />
+      <Route path="/about" element={<AboutPage />} />
+      <Route path="/admin" element={<AdminPage />} />
     </Routes>
   );
 };

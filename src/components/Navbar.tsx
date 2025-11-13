@@ -1,5 +1,5 @@
 import React from "react";
-import { Link as RouterLink } from "react-router-dom";
+import { Link as RouterLink, useNavigate } from "react-router-dom";
 import { Icon } from "@iconify/react";
 import { motion } from "framer-motion";
 
@@ -7,6 +7,11 @@ const Navbar: React.FC = () => {
   // Add state for mobile menu
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
   const location = window.location.pathname;
+  const navigate = useNavigate();
+  
+  // Secret admin access state
+  const [logoClickCount, setLogoClickCount] = React.useState(0);
+  const [lastClickTime, setLastClickTime] = React.useState(0);
   
   // Function to handle scroll to section
   const scrollToSection = (sectionId: string) => {
@@ -32,6 +37,35 @@ const Navbar: React.FC = () => {
     setMobileMenuOpen(false);
   };
 
+  // Handle secret admin access via logo clicks
+  const handleLogoClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    
+    const currentTime = Date.now();
+    const timeSinceLastClick = currentTime - lastClickTime;
+    
+    // Reset count if more than 2 seconds have passed
+    if (timeSinceLastClick > 2000) {
+      setLogoClickCount(1);
+    } else {
+      setLogoClickCount(prev => prev + 1);
+    }
+    
+    setLastClickTime(currentTime);
+    
+    // Navigate to admin after 5 clicks
+    if (logoClickCount + 1 >= 5) {
+      setLogoClickCount(0);
+      navigate('/admin');
+      return;
+    }
+    
+    // Navigate to home normally if not admin access
+    if (location !== "/" && location !== "") {
+      navigate('/');
+    }
+  };
+
   return (
     <header className="pt-4 px-6 md:px-12 lg:px-20">
       <motion.nav 
@@ -40,27 +74,24 @@ const Navbar: React.FC = () => {
         transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
         className="flex justify-between items-center relative"
       >
-        <RouterLink to="/" className="flex items-center">
-          <div className="text-black mr-4">
-            <div className="flex items-center">
-              <div className="h-16 w-16 relative">
-                <div className="absolute top-0 left-0 text-3xl font-bold">M</div>
-                <div className="absolute bottom-0 right-0 text-3xl font-bold">M</div>
-              </div>
-            </div>
+        <div className="flex items-center cursor-pointer" onClick={handleLogoClick}>
+          <img 
+            src="/assets/logos/logo1.webp" 
+            alt="Michaux Metalworks Logo" 
+            className="h-[10vw] max-h-28 min-h-16 w-auto mr-4"
+          />
+          <div className="text-gray-700 hidden min-[601px]:block">
+            <div className="text-2xl md:text-3xl font-bold">MICHAUX</div>
+            <div className="text-2xl md:text-3xl font-bold">METALWORKS</div>
           </div>
-          <div className="text-gray-700">
-            <div className="text-xl font-bold">MICHAUX</div>
-            <div className="text-xl font-bold">METALWORKS</div>
-          </div>
-        </RouterLink>
+        </div>
         
         {/* Desktop Navigation */}
-        <div className="hidden md:flex space-x-8">
+        <div className="hidden lg:flex space-x-6">
           <motion.div whileHover={{ scale: 1.05 }} transition={{ duration: 0.2 }}>
             <button 
               onClick={() => navigateToSection('mobile-welding')} 
-              className="text-white font-bold uppercase hover:text-blue-200 transition-colors"
+              className="text-white text-lg font-bold uppercase hover:text-blue-200 transition-colors"
             >
               Mobile Welding
             </button>
@@ -68,23 +99,47 @@ const Navbar: React.FC = () => {
           <motion.div whileHover={{ scale: 1.05 }} transition={{ duration: 0.2 }}>
             <button 
               onClick={() => navigateToSection('custom-fabrication')} 
-              className="text-white font-bold uppercase hover:text-blue-200 transition-colors"
+              className="text-white text-lg font-bold uppercase hover:text-blue-200 transition-colors"
             >
               Custom Fabrication
             </button>
           </motion.div>
           <motion.div whileHover={{ scale: 1.05 }} transition={{ duration: 0.2 }}>
-            <RouterLink to="/gallery" className="text-white font-bold uppercase hover:text-blue-200 transition-colors">Gallery</RouterLink>
+            <RouterLink to="/gallery" className="text-white text-lg font-bold uppercase hover:text-blue-200 transition-colors">Gallery</RouterLink>
           </motion.div>
           <motion.div whileHover={{ scale: 1.05 }} transition={{ duration: 0.2 }}>
-            <RouterLink to="/store" className="text-white font-bold uppercase hover:text-blue-200 transition-colors">Store</RouterLink>
+            <RouterLink to="/about" className="text-white text-lg font-bold uppercase hover:text-blue-200 transition-colors">About</RouterLink>
+          </motion.div>
+          <motion.div whileHover={{ scale: 1.05 }} transition={{ duration: 0.2 }}>
+            <RouterLink to="/shop" className="text-white text-lg font-bold uppercase hover:text-blue-200 transition-colors">Shop</RouterLink>
           </motion.div>
           <motion.div whileHover={{ scale: 1.05 }} transition={{ duration: 0.2 }}>
             <button 
               onClick={() => navigateToSection('contact')} 
-              className="text-white font-bold uppercase hover:text-blue-200 transition-colors"
+              className="text-white text-lg font-bold uppercase hover:text-blue-200 transition-colors"
             >
               Reach Out!
+            </button>
+          </motion.div>
+        </div>
+        
+        {/* Medium Screen Navigation (md but not lg) */}
+        <div className="hidden md:flex lg:hidden space-x-4">
+          <motion.div whileHover={{ scale: 1.05 }} transition={{ duration: 0.2 }}>
+            <RouterLink to="/gallery" className="text-white text-base font-bold uppercase hover:text-blue-200 transition-colors">Gallery</RouterLink>
+          </motion.div>
+          <motion.div whileHover={{ scale: 1.05 }} transition={{ duration: 0.2 }}>
+            <RouterLink to="/about" className="text-white text-base font-bold uppercase hover:text-blue-200 transition-colors">About</RouterLink>
+          </motion.div>
+          <motion.div whileHover={{ scale: 1.05 }} transition={{ duration: 0.2 }}>
+            <RouterLink to="/shop" className="text-white text-base font-bold uppercase hover:text-blue-200 transition-colors">Shop</RouterLink>
+          </motion.div>
+          <motion.div whileHover={{ scale: 1.05 }} transition={{ duration: 0.2 }}>
+            <button 
+              onClick={() => navigateToSection('contact')} 
+              className="text-white text-base font-bold uppercase hover:text-blue-200 transition-colors"
+            >
+              Contact
             </button>
           </motion.div>
         </div>
@@ -92,8 +147,8 @@ const Navbar: React.FC = () => {
         {/* Mobile Menu Button */}
         <div className="md:hidden flex items-center space-x-4">
           <motion.div whileHover={{ scale: 1.1, rotate: 5 }} transition={{ duration: 0.2 }}>
-            <a href="https://instagram.com" target="_blank" rel="noopener noreferrer">
-              <Icon icon="logos:instagram-icon" className="w-6 h-6" />
+            <a href="https://instagram.com/michauxmetalworks" target="_blank" rel="noopener noreferrer">
+              <Icon icon="logos:instagram-icon" className="w-7 h-7" />
             </a>
           </motion.div>
           <button 
@@ -102,7 +157,7 @@ const Navbar: React.FC = () => {
           >
             <Icon 
               icon={mobileMenuOpen ? "lucide:x" : "lucide:menu"} 
-              className="w-6 h-6" 
+              className="w-7 h-7" 
             />
           </button>
         </div>
@@ -111,10 +166,10 @@ const Navbar: React.FC = () => {
         <motion.div 
           whileHover={{ scale: 1.1, rotate: 5 }} 
           transition={{ duration: 0.2 }}
-          className="hidden md:block"
+          className="hidden lg:block"
         >
-          <a href="https://instagram.com" target="_blank" rel="noopener noreferrer">
-            <Icon icon="logos:instagram-icon" className="w-6 h-6" />
+          <a href="https://instagram.com/michauxmetalworks" target="_blank" rel="noopener noreferrer">
+            <Icon icon="logos:instagram-icon" className="w-7 h-7" />
           </a>
         </motion.div>
         
@@ -129,33 +184,40 @@ const Navbar: React.FC = () => {
             <div className="flex flex-col space-y-4">
               <button 
                 onClick={() => navigateToSection('mobile-welding')}
-                className="text-white font-bold uppercase hover:text-blue-200 transition-colors text-left"
+                className="text-white text-lg font-bold uppercase hover:text-blue-200 transition-colors text-left"
               >
                 Mobile Welding
               </button>
               <button 
                 onClick={() => navigateToSection('custom-fabrication')}
-                className="text-white font-bold uppercase hover:text-blue-200 transition-colors text-left"
+                className="text-white text-lg font-bold uppercase hover:text-blue-200 transition-colors text-left"
               >
                 Custom Fabrication
               </button>
               <RouterLink 
                 to="/gallery" 
-                className="text-white font-bold uppercase hover:text-blue-200 transition-colors"
+                className="text-white text-lg font-bold uppercase hover:text-blue-200 transition-colors"
                 onClick={() => setMobileMenuOpen(false)}
               >
                 Gallery
               </RouterLink>
               <RouterLink 
-                to="/store" 
-                className="text-white font-bold uppercase hover:text-blue-200 transition-colors"
+                to="/about" 
+                className="text-white text-lg font-bold uppercase hover:text-blue-200 transition-colors"
                 onClick={() => setMobileMenuOpen(false)}
               >
-                Store
+                About
+              </RouterLink>
+              <RouterLink 
+                to="/shop" 
+                className="text-white text-lg font-bold uppercase hover:text-blue-200 transition-colors"
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                Shop
               </RouterLink>
               <button 
                 onClick={() => navigateToSection('contact')}
-                className="text-white font-bold uppercase hover:text-blue-200 transition-colors text-left"
+                className="text-white text-lg font-bold uppercase hover:text-blue-200 transition-colors text-left"
               >
                 Reach Out!
               </button>
