@@ -38,11 +38,11 @@ const Footer: React.FC = () => {
           <div>
             <h3 className="text-xl font-bold mb-4">Contact Info</h3>
             <a 
-              href="tel:919-830-4514" 
+              href="tel:843-300-9345" 
               className="flex items-center text-gray-400 hover:text-white transition-colors mb-2"
             >
               <Icon icon="lucide:phone" className="w-5 h-5 mr-2" />
-              (919) 830-4514
+              (843) 300-9345
             </a>
             <p className="flex items-center text-gray-400">
               <Icon icon="lucide:mail" className="w-5 h-5 mr-2" />

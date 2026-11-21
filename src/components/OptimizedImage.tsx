@@ -10,6 +10,8 @@ interface OptimizedImageProps {
   blur?: boolean;
   priority?: boolean;
   onClick?: () => void;
+  width?: number;
+  height?: number;
 }
 
 const OptimizedImage: React.FC<OptimizedImageProps> = ({
@@ -20,7 +22,9 @@ const OptimizedImage: React.FC<OptimizedImageProps> = ({
   placeholderColor = '#f3f4f6',
   blur = true,
   priority = false,
-  onClick
+  onClick,
+  width,
+  height,
 }) => {
   const [isLoaded, setIsLoaded] = useState(false);
   const [isInView, setIsInView] = useState(priority);
@@ -94,12 +98,16 @@ const OptimizedImage: React.FC<OptimizedImageProps> = ({
           ref={imgRef}
           src={src}
           alt={alt}
+          width={width}
+          height={height}
           onLoad={handleLoad}
           onError={handleError}
           className={`w-full h-full object-cover transition-all duration-500 ${
             isLoaded ? 'opacity-100' : 'opacity-0'
           } ${blur && !isLoaded ? 'blur-sm' : ''}`}
           loading={priority ? 'eager' : 'lazy'}
+          decoding="async"
+          fetchPriority={priority ? 'high' : 'auto'}
         />
       )}
 

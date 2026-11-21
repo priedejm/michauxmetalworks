@@ -2,14 +2,25 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/assets/logos/logo1.webp" />
+    <link rel="icon" type="image/webp" href="/assets/logos/logo1.webp" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Michaux Metalworks</title>
+
+    <link
+      rel="preload"
+      as="image"
+      href="/assets/lowcountry3-960.webp"
+      imagesrcset="/assets/lowcountry3-480.webp 480w, /assets/lowcountry3-960.webp 960w, /assets/lowcountry3-1440.webp 1440w, /assets/lowcountry3-1920.webp 1920w"
+      imagesizes="100vw"
+      type="image/webp"
+      fetchpriority="high"
+    />
+    <link rel="preload" as="image" href="/assets/logos/logo3.webp" type="image/webp" fetchpriority="high" />
+    <link rel="preconnect" href="https://jacoozy-b63e7-default-rtdb.firebaseio.com" crossorigin />
+    <link rel="dns-prefetch" href="https://ludo.pythonanywhere.com" />
   </head>
-  <body class="h-full min-h-screen">
+  <body class="min-h-screen">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
-    <script src="https://cdn.jsdelivr.net/npm/heroui-chat-script@0/dist/index.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/heroui-chat-script@beta/dist/select-and-edit-utils.global.js"></script>
   </body>
 </html>

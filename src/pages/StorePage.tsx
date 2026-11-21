@@ -1,12 +1,11 @@
 import React from "react";
-import { Button, Modal, ModalContent, ModalHeader, ModalBody, ModalFooter, useDisclosure, Input, Textarea } from "@heroui/react";
+import { Button, Modal, ModalContent, ModalHeader, ModalBody, ModalFooter, useDisclosure, Input, Textarea, HeroUIProvider } from "@heroui/react";
 import { Icon } from "@iconify/react";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import { motion } from "framer-motion";
 import AnimatedElement from "../components/AnimatedElement";
-import { ref, onValue, update } from "firebase/database";
-import { db } from '../firebase';
+import HeroBackground from '../components/HeroBackground';
 
 // Product type definition - no price needed
 interface Product {
@@ -167,22 +166,24 @@ const StorePage: React.FC = () => {
   };
 
   // Submit quote request
-  const submitQuoteRequest = () => {
+  const submitQuoteRequest = async () => {
     if (!validateForm()) return;
 
     setIsSubmitting(true);
-    
-    // Fire and forget - send the quote request without waiting
+
     try {
+      const [{ ref, onValue, update }, { db }] = await Promise.all([
+        import('firebase/database'),
+        import('../firebase'),
+      ]);
+
       const countRef = ref(db, 'websiteCountMichaux');
       let currentCount = 0;
 
-      // Get current count from Firebase
       onValue(countRef, (snapshot) => {
         currentCount = snapshot.val() || 0;
       }, { onlyOnce: true });
 
-      // Create quote request summary
       const quoteRequestSummary = quoteItems.map(item => {
         let itemText = `${item.name} x${item.quantity}`;
         if (item.notes) {
@@ -190,26 +191,24 @@ const StorePage: React.FC = () => {
         }
         return itemText;
       }).join('\n\n');
-      
+
       let fullQuoteRequest = `Quote Request Items:\n\n${quoteRequestSummary}`;
-      
+
       if (customerInfo.additionalNotes) {
         fullQuoteRequest += `\n\nAdditional Notes:\n${customerInfo.additionalNotes}`;
       }
 
-      const fullAddress = customerInfo.address && customerInfo.city && customerInfo.state && customerInfo.zipCode 
+      const fullAddress = customerInfo.address && customerInfo.city && customerInfo.state && customerInfo.zipCode
         ? `${customerInfo.address}, ${customerInfo.city}, ${customerInfo.state} ${customerInfo.zipCode}`
         : 'Address not provided';
 
-      // Fire and forget the quote request email
-      fetch('https://ludoapi-2024.onrender.com/contactStoreMichaux', {
+      fetch('https://ludo.pythonanywhere.com/contactStoreMichaux', {
         method: 'POST',
         headers: {
           Accept: "application/json",
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          passphrase: "huyter",
           name: customerInfo.name,
           email: customerInfo.email,
           number: customerInfo.phone,
@@ -221,8 +220,7 @@ const StorePage: React.FC = () => {
         console.error('Error sending quote request:', error);
       });
 
-      // Update Firebase counter
-      const updates: any = {};
+      const updates: Record<string, number> = {};
       updates['/websiteCountMichaux'] = currentCount + 1;
       update(ref(db), updates).catch(error => {
         console.error('Error updating Firebase:', error);
@@ -252,24 +250,9 @@ const StorePage: React.FC = () => {
   };
 
   return (
+    <HeroUIProvider>
     <div className="relative min-h-screen">
-      {/* Fixed Background Image - Same as Home */}
-      <div className="fixed top-0 left-0 w-full h-full z-[-1]">
-        <div 
-          className="absolute inset-0 w-full h-full bg-cover bg-center"
-          style={{ 
-            backgroundImage: `
-              linear-gradient(to bottom, 
-                rgba(0, 0, 0, 0.5) 0%, 
-                rgba(0, 0, 0, 0.15) 30%, 
-                rgba(0, 0, 0, 0.05) 60%,
-                rgba(0, 0, 0, 0.3) 100%
-              ),
-              url('./assets/lowcountry3.webp')
-            `
-          }}
-        />
-      </div>
+      <HeroBackground />
 
       {/* Content */}
       <div className="relative z-10 flex flex-col min-h-screen">
@@ -604,6 +587,7 @@ const StorePage: React.FC = () => {
         <Footer />
       </div>
     </div>
+    </HeroUIProvider>
   );
 };
 

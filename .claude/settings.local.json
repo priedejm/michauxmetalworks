@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm run build:*)",
+      "Bash(npm install:*)",
+      "Bash(npm run *)",
+      "Bash(curl -s -o nul -w \"HTTP %{http_code}, %{size_download} bytes\\\\n\" http://localhost:4173/)",
+      "Bash(curl -s http://localhost:4173/)",
+      "Bash(curl -s -o nul -w \"HTTP %{http_code}, %{size_download} bytes\\\\n\" http://localhost:4173/assets/heroui-B_f4engj.js)",
+      "Bash(taskkill //F //IM node.exe)",
+      "Bash(curl -sf http://localhost:4173/ -o nul)",
+      "Bash(curl -sf http://localhost:4173/assets/lowcountry3-480.webp -o nul -w \"  hero 480w: %{size_download} bytes\\\\n\")",
+      "Bash(curl -sf http://localhost:4173/assets/lowcountry3-960.webp -o nul -w \"  hero 960w: %{size_download} bytes\\\\n\")",
+      "Bash(curl -sf http://localhost:4173/assets/lowcountry3-1920.webp -o nul -w \"  hero 1920w: %{size_download} bytes\\\\n\")"
+    ]
+  }
+}

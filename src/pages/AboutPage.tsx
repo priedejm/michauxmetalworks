@@ -4,7 +4,7 @@ import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import { motion } from "framer-motion";
 import AnimatedElement from "../components/AnimatedElement";
-import { OptimizedImage } from '../components/OptimizedImage';
+import HeroBackground from '../components/HeroBackground';
 import useWebsiteImages from '../hooks/useWebsiteImages';
 
 const AboutPage: React.FC = () => {
@@ -30,24 +30,7 @@ const AboutPage: React.FC = () => {
 
   return (
     <div className="relative min-h-screen overflow-x-hidden max-w-full" style={{touchAction: 'pan-y pinch-zoom'}}>
-      {/* Fixed Background Image */}
-      <div className="fixed top-0 left-0 w-full h-full z-[-1] overflow-hidden">
-        <OptimizedImage
-          src="./assets/lowcountry3.webp"
-          alt="Background"
-          className="absolute inset-0 w-full h-full"
-          style={{
-            background: `linear-gradient(to bottom, 
-              rgba(0, 0, 0, 0.5) 0%, 
-              rgba(0, 0, 0, 0.15) 30%, 
-              rgba(0, 0, 0, 0.05) 60%,
-              rgba(0, 0, 0, 0.3) 100%
-            )`
-          }}
-          priority={true}
-          placeholderColor="#2a2a2a"
-        />
-      </div>
+      <HeroBackground />
 
       {/* Content */}
       <div className="relative z-10 overflow-x-hidden">
@@ -150,13 +133,13 @@ const AboutPage: React.FC = () => {
                   </p>
                   <div className="flex flex-col sm:flex-row justify-center items-center gap-4">
                     <motion.a 
-                      href="tel:919-830-4514"
+                      href="tel:843-300-9345"
                       whileHover={{ scale: 1.05 }}
                       transition={{ duration: 0.2 }}
                       className="w-full sm:w-auto bg-[#f5f5dc] text-gray-800 hover:bg-[#e5e5c5] py-3 px-6 md:px-8 rounded-xl transition-colors duration-300 flex items-center justify-center gap-2 font-semibold shadow-lg text-sm md:text-base"
                     >
                       <Icon icon="lucide:phone" className="w-4 h-4 md:w-5 md:h-5" />
-                      Call 919.830.4514
+                      Call 843.300.9345
                     </motion.a>
                     <motion.a 
                       href="/#contact"

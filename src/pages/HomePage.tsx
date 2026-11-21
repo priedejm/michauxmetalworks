@@ -5,9 +5,8 @@ import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import { motion } from "framer-motion";
 import AnimatedElement from "../components/AnimatedElement";
-import { ref, onValue, update } from "firebase/database";
-import { db } from '../firebase';
 import { OptimizedImage, BackgroundImageCarousel } from '../components/OptimizedImage';
+import HeroBackground from '../components/HeroBackground';
 import useWebsiteImages from '../hooks/useWebsiteImages';
 
 const HomePage: React.FC = () => {
@@ -52,23 +51,6 @@ const HomePage: React.FC = () => {
       setProjectSlideIndexes(websiteImages.projects.map(() => 0));
     }
   }, [websiteImages?.projects]);
-
-  // Mobile scroll lock effect
-  React.useEffect(() => {
-    document.body.style.overflowX = 'hidden';
-    document.body.style.overscrollBehavior = 'none';
-    document.body.style.touchAction = 'pan-y pinch-zoom';
-    document.documentElement.style.overflowX = 'hidden';
-    document.documentElement.style.overscrollBehavior = 'none';
-    
-    return () => {
-      document.body.style.overflowX = '';
-      document.body.style.overscrollBehavior = '';
-      document.body.style.touchAction = '';
-      document.documentElement.style.overflowX = '';
-      document.documentElement.style.overscrollBehavior = '';
-    };
-  }, []);
 
   // Auto-carousel effect for mobile welding images
   React.useEffect(() => {
@@ -181,8 +163,13 @@ const HomePage: React.FC = () => {
     if (!validateForm()) return;
 
     setLoading(true);
-    
+
     try {
+      const [{ ref, onValue, update }, { db }] = await Promise.all([
+        import('firebase/database'),
+        import('../firebase'),
+      ]);
+
       const countRef = ref(db, 'websiteCountMichaux');
       let currentCount = 0;
 
@@ -193,14 +180,13 @@ const HomePage: React.FC = () => {
         }, { onlyOnce: true });
       });
 
-      fetch('https://ludoapi-2024.onrender.com/contactEmailMichaux', {
+      fetch('https://ludo.pythonanywhere.com/contactEmailMichaux', {
         method: 'POST',
         headers: {
           Accept: "application/json",
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          passphrase: "huyter",
           name: formData.name,
           email: formData.email,
           number: formData.phone,
@@ -211,7 +197,7 @@ const HomePage: React.FC = () => {
         console.error('Error sending message:', error);
       });
 
-      const updates: any = {};
+      const updates: Record<string, number> = {};
       updates['/websiteCountMichaux'] = currentCount + 1;
       await update(ref(db), updates);
     } catch (error) {
@@ -233,24 +219,7 @@ const HomePage: React.FC = () => {
 
   return (
     <div className="relative w-full" style={{touchAction: 'pan-y pinch-zoom'}}>
-      {/* Fixed Background */}
-      <div className="fixed top-0 left-0 w-full h-full z-[-1]">
-        <OptimizedImage
-          src="./assets/lowcountry3.webp"
-          alt="Background"
-          className="absolute inset-0 w-full h-full"
-          style={{
-            background: `linear-gradient(to bottom, 
-              rgba(0, 0, 0, 0.5) 0%, 
-              rgba(0, 0, 0, 0.15) 30%, 
-              rgba(0, 0, 0, 0.05) 60%,
-              rgba(0, 0, 0, 0.3) 100%
-            )`
-          }}
-          priority={true}
-          placeholderColor="#2a2a2a"
-        />
-      </div>
+      <HeroBackground />
 
       <div className="relative z-10 w-full">
         <div ref={homeRef}>
@@ -290,11 +259,11 @@ const HomePage: React.FC = () => {
                 className="flex flex-col sm:flex-row justify-center items-center gap-4"
               >
                 <a 
-                  href="tel:919-830-4514" 
+                  href="tel:843-300-9345" 
                   className="bg-[#f5f5dc] hover:bg-[#e5e5c5] text-black py-3 px-6 rounded-lg transition-colors duration-300 flex items-center gap-2 font-medium"
                 >
                   <Icon icon="lucide:phone" className="w-5 h-5" />
-                  Call 919.830.4514
+                  Call 843.300.9345
                 </a>
                 <a 
                   href="#contact" 
@@ -332,29 +301,28 @@ const HomePage: React.FC = () => {
           </AnimatedElement>
           
           <div className="max-w-6xl mx-auto px-6 md:px-4 w-full">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 w-full">
-              {/* Heavy Equipment & Fleet Repairs */}
+            {/* First row: 3 cards */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 w-full mb-8">
+              {/* Mobile Welding */}
               <AnimatedElement delay={0.3} animation="fadeInUp">
-                <div className="bg-gray-100 pb-6 rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300">
+                <div className="bg-gray-100 pb-6 rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
                   <OptimizedImage
                     src={websiteImages?.services.heavyEquipment || '/assets/equipmentRepair2.webp'}
                     alt="Heavy Equipment"
                     className="w-full h-60 rounded-t-lg"
                   />
-                  <h3 className="text-center text-blue-400 font-medium mt-4 mb-2">HEAVY EQUIPMENT & FLEET REPAIRS</h3>
+                  <h3 className="text-center text-blue-400 font-medium mt-4 mb-2">MOBILE WELDING</h3>
                   <ul className="list-disc pl-10 pr-4">
                     <li>Heavy Equipment Repair</li>
                     <li>Farm Equipment Repairs</li>
-                    <li>Undercarriage Repair</li>
                     <li>Dump Truck Bed Repairs</li>
-                    <li>Fleet Repairs</li>
                   </ul>
                 </div>
               </AnimatedElement>
               
               {/* Trailer & Marine Repairs */}
               <AnimatedElement delay={0.4} animation="fadeInUp">
-                <div className="bg-gray-100 pb-6 rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300">
+                <div className="bg-gray-100 pb-6 rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
                   <OptimizedImage
                     src={websiteImages?.services.trailerMarine || '/assets/DT 2.jpg'}
                     alt="Trailer"
@@ -364,32 +332,34 @@ const HomePage: React.FC = () => {
                   <ul className="list-disc pl-10 pr-4">
                     <li>Trailer Fabrication and Repair</li>
                     <li>Boat Trailer Repairs</li>
-                    <li>Marine / Dock Repairs</li>
                   </ul>
                 </div>
               </AnimatedElement>
               
               {/* Structural & Fabrication Services */}
               <AnimatedElement delay={0.5} animation="fadeInUp">
-                <div className="bg-gray-100 pb-6 rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300">
+                <div className="bg-gray-100 pb-6 rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
                   <OptimizedImage
                     src={websiteImages?.services.structural || '/assets/Embed.webp'}
                     alt="Structural"
                     className="w-full h-60 rounded-t-lg"
                   />
-                  <h3 className="text-center text-blue-400 font-medium mt-4 mb-2">STRUCTURAL & FABRICATION SERVICES</h3>
+                  <h3 className="text-center text-blue-400 font-medium mt-4 mb-2">FABRICATION SERVICES</h3>
                   <ul className="list-disc pl-10 pr-4">
-                    <li>Bollard w/ Baseplate Supply</li>
-                    <li>Embed Edge Angle Supply</li>
-                    <li>Custom Skid Builds</li>
-                    <li>Custom Tooling</li>
+                    <li>Architectural Metalwork</li>
+                    <li>Custom Gate and Handrail Fabrication</li>
+                    <li>Custom Awnings and Brackets</li>
+                    <li>Historical Wrought Iron Restoration</li>
                   </ul>
                 </div>
               </AnimatedElement>
-              
+            </div>
+
+            {/* Second row: 2 cards centered */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 w-full max-w-3xl mx-auto">
               {/* Industrial & Specialty Repairs */}
               <AnimatedElement delay={0.6} animation="fadeInUp">
-                <div className="bg-gray-100 pb-6 rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300">
+                <div className="bg-gray-100 pb-6 rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
                   <OptimizedImage
                     src={websiteImages?.services.industrial || '/assets/industrial.webp'}
                     alt="Industrial"
@@ -400,14 +370,13 @@ const HomePage: React.FC = () => {
                     <li>Dumpster / Roll-Off Repairs</li>
                     <li>Rust Repair / Replacement</li>
                     <li>Oxygen Acetylene Cutting</li>
-                    <li>Shooting Range Maintenance / Target Supply</li>
                   </ul>
                 </div>
               </AnimatedElement>
               
               {/* Custom Furniture */}
               <AnimatedElement delay={0.7} animation="fadeInUp">
-                <div className="bg-gray-100 pb-6 rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300">
+                <div className="bg-gray-100 pb-6 rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
                   <OptimizedImage
                     src={websiteImages?.services.furniture || '/assets/MM Side Table.jpeg'}
                     alt="Custom Furniture"
@@ -417,31 +386,35 @@ const HomePage: React.FC = () => {
                   <ul className="list-disc pl-10 pr-4">
                     <li>Handcrafted Steel & Wood Furniture</li>
                     <li>Custom Tables & Benches</li>
-                    <li>Industrial-Style Shelving Units</li>
                     <li>Built-to-Spec Tables</li>
                   </ul>
                 </div>
               </AnimatedElement>
               
-              {/* Custom Painting */}
-              <AnimatedElement delay={0.8} animation="fadeInUp">
-                <div className="bg-gray-100 pb-6 rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300">
-                  <OptimizedImage
-                    src={websiteImages?.services.painting || '/assets/painting.JPG'}
-                    alt="Custom Painting"
-                    className="w-full h-60 rounded-t-lg"
-                  />
-                  <h3 className="text-center text-blue-400 font-medium mt-4 mb-2">CUSTOM PAINTING</h3>
-                  <ul className="list-disc pl-10 pr-4">
-                    <li>Industrial Equipment Painting</li>
-                    <li>Fleet & Machinery Repaints</li>
-                    <li>Protective Coatings & Priming</li>
-                    <li>Rust Prevention & Surface Prep</li>
-                    <li>Custom Color Matching & Finishes</li>
-                  </ul>
-                </div>
-              </AnimatedElement>
             </div>
+
+            {/* Custom Painting - Temporarily Hidden */}
+            {false && (
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-8 w-full mt-8">
+                <AnimatedElement delay={0.8} animation="fadeInUp">
+                  <div className="bg-gray-100 pb-6 rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
+                    <OptimizedImage
+                      src={websiteImages?.services.painting || '/assets/painting.JPG'}
+                      alt="Custom Painting"
+                      className="w-full h-60 rounded-t-lg"
+                    />
+                    <h3 className="text-center text-blue-400 font-medium mt-4 mb-2">CUSTOM PAINTING</h3>
+                    <ul className="list-disc pl-10 pr-4">
+                      <li>Industrial Equipment Painting</li>
+                      <li>Fleet & Machinery Repaints</li>
+                      <li>Protective Coatings & Priming</li>
+                      <li>Rust Prevention & Surface Prep</li>
+                      <li>Custom Color Matching & Finishes</li>
+                    </ul>
+                  </div>
+                </AnimatedElement>
+              </div>
+            )}
           </div>
         </section>
 
@@ -635,7 +608,7 @@ const HomePage: React.FC = () => {
                     </div>
                     <div>
                       <h4 className="font-bold">Phone</h4>
-                      <p>(919) 830-4514</p>
+                      <p>(843) 300-9345</p>
                     </div>
                   </div>
                   

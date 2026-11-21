@@ -49,19 +49,19 @@ function getImagesFromDirectory($dir, $webPath, $fallbackImages = [], $category 
     // Apply custom ordering if category is specified and has ordering
     if ($category && !empty($images)) {
         $orderFile = __DIR__ . "/{$category}-order.json";
-        
+
         if (file_exists($orderFile)) {
             $orderData = json_decode(file_get_contents($orderFile), true);
             if ($orderData && isset($orderData['order']) && is_array($orderData['order'])) {
                 $customOrder = $orderData['order'];
                 $orderedImages = [];
                 $imageById = [];
-                
+
                 // Create lookup array
                 foreach ($images as $image) {
                     $imageById[$image['id']] = $image['url'];
                 }
-                
+
                 // Add images in custom order
                 foreach ($customOrder as $imageId) {
                     if (isset($imageById[$imageId])) {
@@ -69,24 +69,25 @@ function getImagesFromDirectory($dir, $webPath, $fallbackImages = [], $category 
                         unset($imageById[$imageId]);
                     }
                 }
-                
+
                 // Add any remaining images that weren't in the custom order
                 foreach ($imageById as $imageUrl) {
                     $orderedImages[] = $imageUrl;
                 }
-                
+
                 // Convert back to URL array format
                 $images = $orderedImages;
+            } else {
+                // Order file exists but is invalid - just convert to URLs without sorting
+                $images = array_map(function($img) { return $img['url']; }, $images);
             }
         } else {
-            // Default: just return URLs, sorted by filename
+            // No order file - just return URLs in the order they were found (filesystem order)
             $images = array_map(function($img) { return $img['url']; }, $images);
-            sort($images);
         }
     } else {
-        // Convert to URL array and sort by filename
+        // No category specified - convert to URL array in filesystem order
         $images = array_map(function($img) { return $img['url']; }, $images);
-        sort($images);
     }
     
     // If no uploaded images, return fallback images

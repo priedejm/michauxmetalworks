@@ -5,6 +5,7 @@ import Footer from "../components/Footer";
 import { motion } from "framer-motion";
 import AnimatedElement from "../components/AnimatedElement";
 import { OptimizedImage, useImagePreloader, LoadingScreen } from '../components/OptimizedImage';
+import HeroBackground from '../components/HeroBackground';
 
 interface GalleryImage {
   id: string;
@@ -74,27 +75,6 @@ const GalleryPage: React.FC = () => {
   // Preload critical images
   const { isLoading: criticalImagesLoading } = useImagePreloader(criticalImages, true);
 
-  // Mobile scroll lock effect
-  React.useEffect(() => {
-    // Lock scrolling to vertical only
-    document.body.style.overflowX = 'hidden';
-    document.body.style.overscrollBehavior = 'none';
-    document.body.style.touchAction = 'pan-y pinch-zoom';
-    document.documentElement.style.overflowX = 'hidden';
-    document.documentElement.style.overscrollBehavior = 'none';
-    document.documentElement.style.maxWidth = '100vw';
-    
-    // Cleanup on unmount
-    return () => {
-      document.body.style.overflowX = '';
-      document.body.style.overscrollBehavior = '';
-      document.body.style.touchAction = '';
-      document.documentElement.style.overflowX = '';
-      document.documentElement.style.overscrollBehavior = '';
-      document.documentElement.style.maxWidth = '';
-    };
-  }, []);
-
   // Image modal functions
   const openImageModal = (index: number) => {
     setSelectedImageIndex(index);
@@ -140,15 +120,7 @@ const GalleryPage: React.FC = () => {
   if (loading) {
     return (
       <div className="relative min-h-screen overflow-x-hidden max-w-full">
-        <div className="fixed top-0 left-0 w-full h-full z-[-1] overflow-hidden">
-          <OptimizedImage
-            src="./assets/lowcountry3.webp"
-            alt="Background"
-            className="absolute inset-0 w-full h-full"
-            priority={true}
-            placeholderColor="#2a2a2a"
-          />
-        </div>
+        <HeroBackground overlay={false} />
         <div className="relative z-10">
           <Navbar />
           <div className="bg-[#f0ebd8] mt-16 min-h-[calc(100vh-64px)] flex items-center justify-center">
@@ -166,15 +138,7 @@ const GalleryPage: React.FC = () => {
   if (error && galleryImages.length === 0) {
     return (
       <div className="relative min-h-screen overflow-x-hidden max-w-full">
-        <div className="fixed top-0 left-0 w-full h-full z-[-1] overflow-hidden">
-          <OptimizedImage
-            src="./assets/lowcountry3.webp"
-            alt="Background"
-            className="absolute inset-0 w-full h-full"
-            priority={true}
-            placeholderColor="#2a2a2a"
-          />
-        </div>
+        <HeroBackground overlay={false} />
         <div className="relative z-10">
           <Navbar />
           <div className="bg-[#f0ebd8] mt-16 min-h-[calc(100vh-64px)] flex items-center justify-center">
@@ -198,24 +162,7 @@ const GalleryPage: React.FC = () => {
 
   return (
     <div className="relative min-h-screen overflow-x-hidden max-w-full" style={{touchAction: 'pan-y pinch-zoom'}}>
-      {/* Fixed Background Image - Same as Home */}
-      <div className="fixed top-0 left-0 w-full h-full z-[-1] overflow-hidden">
-        <OptimizedImage
-          src="./assets/lowcountry3.webp"
-          alt="Background"
-          className="absolute inset-0 w-full h-full"
-          style={{
-            background: `linear-gradient(to bottom, 
-              rgba(0, 0, 0, 0.5) 0%, 
-              rgba(0, 0, 0, 0.15) 30%, 
-              rgba(0, 0, 0, 0.05) 60%,
-              rgba(0, 0, 0, 0.3) 100%
-            )`
-          }}
-          priority={true}
-          placeholderColor="#2a2a2a"
-        />
-      </div>
+      <HeroBackground />
 
       {/* Content */}
       <div className="relative z-10 overflow-x-hidden">
@@ -255,38 +202,34 @@ const GalleryPage: React.FC = () => {
                 </div>
               </AnimatedElement>
             ) : (
-              /* Pinterest-style masonry layout - Now responsive for mobile too */
-              <div className="columns-2 sm:columns-2 md:columns-3 lg:columns-4 gap-3 sm:gap-4 overflow-x-hidden">
+              /* Masonry Pinterest-style layout */
+              <div className="columns-2 md:columns-3 lg:columns-4 gap-4 [column-fill:_balance]">
                 {galleryImages.map((image, index) => (
-                  <AnimatedElement 
-                    key={image.id} 
-                    delay={0.1 * (index % 5)} 
-                    animation="fadeIn"
-                    className="mb-3 sm:mb-4 break-inside-avoid overflow-hidden"
+                  <motion.div
+                    key={image.id}
+                    className="relative group cursor-pointer overflow-hidden rounded-lg shadow-md hover:shadow-xl transition-shadow duration-300 break-inside-avoid mb-4 inline-block w-full"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ duration: 0.3, delay: 0.05 * (index % 8) }}
+                    whileHover={{ scale: 1.02 }}
+                    onClick={() => openImageModal(index)}
                   >
-                    <motion.div
-                      className="relative group cursor-pointer overflow-hidden rounded-lg shadow-md hover:shadow-xl transition-shadow duration-300"
-                      whileHover={{ scale: 1.02 }}
-                      transition={{ duration: 0.3 }}
-                      onClick={() => openImageModal(index)}
-                    >
-                      <OptimizedImage
-                        src={image.url}
-                        alt={image.originalName}
-                        className="w-full rounded-lg"
-                        priority={index < 6} // Prioritize first 6 images
-                      />
-                      
-                      {/* Hover overlay with zoom indicator */}
-                      <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 transition-all duration-300 rounded-lg flex items-center justify-center">
-                        <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                          <div className="bg-white bg-opacity-90 p-2 rounded-full">
-                            <Icon icon="lucide:zoom-in" className="w-5 h-5 text-gray-800" />
-                          </div>
+                    <OptimizedImage
+                      src={image.url}
+                      alt={image.originalName}
+                      className="w-full rounded-lg"
+                      priority={index < 6}
+                    />
+
+                    {/* Hover overlay with zoom indicator */}
+                    <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 transition-all duration-300 rounded-lg flex items-center justify-center">
+                      <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                        <div className="bg-white bg-opacity-90 p-2 rounded-full">
+                          <Icon icon="lucide:zoom-in" className="w-5 h-5 text-gray-800" />
                         </div>
                       </div>
-                    </motion.div>
-                  </AnimatedElement>
+                    </div>
+                  </motion.div>
                 ))}
               </div>
             )}
@@ -295,9 +238,12 @@ const GalleryPage: React.FC = () => {
         
         <Footer />
 
-        {/* Image Modal - Now with OptimizedImage */}
+        {/* Image Modal - Most Robust Solution */}
         {isModalOpen && selectedImageIndex !== null && galleryImages[selectedImageIndex] && (
-          <div className="fixed inset-0 bg-black bg-opacity-90 z-50 flex items-center justify-center overflow-hidden">
+          <div 
+            className="fixed inset-0 bg-black bg-opacity-90 z-50 flex items-center justify-center overflow-hidden"
+            style={{ padding: '4rem' }}
+          >
             {/* Close button */}
             <button
               onClick={closeImageModal}
@@ -325,16 +271,21 @@ const GalleryPage: React.FC = () => {
               <Icon icon="lucide:chevron-right" className="w-12 h-12" />
             </button>
 
-            {/* Image */}
-            <div className="relative w-[90vw] h-[90vh] flex items-center justify-center overflow-hidden">
-              <OptimizedImage
-                src={galleryImages[selectedImageIndex].url}
-                alt={galleryImages[selectedImageIndex].originalName}
-                className="max-w-full max-h-full rounded-lg"
-                style={{ objectFit: 'contain' }}
-                priority={true}
-              />
-            </div>
+            {/* Image - Native img tag for maximum control */}
+            <img
+              src={galleryImages[selectedImageIndex].url}
+              alt={galleryImages[selectedImageIndex].originalName}
+              className="rounded-lg"
+              style={{
+                maxWidth: '100%',
+                maxHeight: '100%',
+                width: 'auto',
+                height: 'auto',
+                objectFit: 'contain',
+                display: 'block',
+                margin: 'auto'
+              }}
+            />
 
             {/* Image counter only */}
             <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 text-center">
