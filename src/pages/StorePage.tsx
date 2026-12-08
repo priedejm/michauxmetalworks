@@ -6,6 +6,7 @@ import Footer from "../components/Footer";
 import { motion } from "framer-motion";
 import AnimatedElement from "../components/AnimatedElement";
 import HeroBackground from '../components/HeroBackground';
+import { useContent, resolveImage } from '@/cms/SiteData';
 
 // Product type definition - no price needed
 interface Product {
@@ -34,27 +35,14 @@ interface CustomerInfo {
 }
 
 const StorePage: React.FC = () => {
-  // Sample store products - no prices
-  const products: Product[] = [
-    {
-      id: 1,
-      name: "Double Step Boot Brush",
-      description: "Keep your boots clean on the go with this heavy-duty, hitch-mounted boot brush—perfect for outdoor adventures, work sites, and muddy trails.",
-      image: "/assets/bootBrush.jpg"
-    },
-    {
-      id: 2,
-      name: "Outboard Stand",
-      description: "Securely store and effortlessly move your outboards with this durable, space-saving stand designed for permanent storage and easy mobility.",
-      image: "/assets/Outboard Stands Primed.jpeg"
-    },
-    {
-      id: 3,
-      name: "Travertine Side Table",
-      description: "Handcrafted custom metal side table for indoor or outdoor use.",
-      image: "/assets/MM Side Table.jpeg"
-    },
-  ];
+  // Products are edited in the site admin (Shop page). No prices - customers request a quote.
+  const { intro, products: productList } = useContent().shop;
+  const products: Product[] = productList.items.map((p, i) => ({
+    id: i + 1,
+    name: p.name,
+    description: p.description,
+    image: resolveImage(p.photo),
+  }));
 
   // State for quote items
   const [quoteItems, setQuoteItems] = React.useState<QuoteItem[]>([]);
@@ -264,8 +252,8 @@ const StorePage: React.FC = () => {
           <div className="container mx-auto py-12 px-4">
             <AnimatedElement className="flex justify-between items-center mb-8">
               <div>
-                <h1 className="text-4xl font-bold">Shop</h1>
-                <p className="text-gray-600">Custom metalwork products - Contact us for pricing</p>
+                <h1 className="text-4xl font-bold">{intro.heading}</h1>
+                <p className="text-gray-600">{intro.subheading}</p>
               </div>
               <Button 
                 color="primary" 

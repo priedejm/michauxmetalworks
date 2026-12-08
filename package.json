@@ -18,13 +18,18 @@
     "@dnd-kit/utilities": "^3.2.2",
     "@heroui/react": "2.7.9",
     "@iconify/react": "latest",
+    "clsx": "^2.1.1",
     "firebase": "^12.1.0",
     "framer-motion": "^11.0.0",
+    "lucide-react": "^0.575.0",
+    "mediabunny": "^1.65.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "react-intersection-observer": "^9.5.3",
     "react-router-dom": "^6.20.0",
-    "source-map-js": "^1.2.1"
+    "sonner": "^2.0.8",
+    "source-map-js": "^1.2.1",
+    "tailwind-merge": "^2.6.2"
   },
   "devDependencies": {
     "@babel/core": "^7.26.10",

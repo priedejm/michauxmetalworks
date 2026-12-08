@@ -1,0 +1,44 @@
+Options -MultiViews -Indexes
+
+# Upload limits for the content admin (same as .user.ini). LiteSpeed reads
+# these here; plain Apache skips this block and uses .user.ini instead.
+<IfModule LiteSpeed>
+  php_value upload_max_filesize 150M
+  php_value post_max_size 160M
+  php_value max_execution_time 900
+  php_value max_input_time 900
+  php_value memory_limit 256M
+</IfModule>
+
+# Cache static files and compress text. Images are cached for a week (not
+# longer) because the admin's "Shrink photos" tool replaces uploads in place
+# at the same URL. Built JS/CSS in /assets is content-hashed, so a year is safe.
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/jpeg "access plus 1 week"
+  ExpiresByType image/png "access plus 1 week"
+  ExpiresByType image/webp "access plus 1 week"
+  ExpiresByType image/svg+xml "access plus 1 week"
+  ExpiresByType video/mp4 "access plus 1 week"
+  ExpiresByType video/webm "access plus 1 week"
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType text/javascript "access plus 1 year"
+</IfModule>
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript text/javascript application/json image/svg+xml
+</IfModule>
+
+RewriteEngine On
+
+# --- Content admin protection ---------------------------------------------
+# Private data (edited text, gallery order, backups, login counters).
+RewriteRule ^site-data(/|$) - [F,L]
+# Helper files in /api that are only meant to be included, never requested.
+RewriteRule ^api/_ - [F,L]
+# Nothing executable is ever served from uploads.
+RewriteRule ^uploads/.*\.(php\d?|phtml|phar|pl|py|cgi|sh|html?|svg)$ - [F,L,NC]
+
+# --- SPA routing -------------------------------------------------------------
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^ index.html [QSA,L]

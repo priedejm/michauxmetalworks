@@ -1,4 +1,4 @@
-// HomePage.tsx - Updated with dynamic image loading
+// HomePage.tsx - text from the content admin (src/content/defaults.ts), photos from its media slots
 import React from "react";
 import { Icon } from "@iconify/react";
 import Navbar from "../components/Navbar";
@@ -8,7 +8,8 @@ import AnimatedElement from "../components/AnimatedElement";
 import { OptimizedImage, BackgroundImageCarousel } from '../components/OptimizedImage';
 import HeroBackground from '../components/HeroBackground';
 import HeroProgress from '../components/HeroProgress';
-import useWebsiteImages from '../hooks/useWebsiteImages';
+import { useContent, useMediaList, resolveImage } from '@/cms/SiteData';
+import { telLink, dottedPhone } from '@/content/defaults';
 
 const HomePage: React.FC = () => {
   const homeRef = React.useRef<HTMLDivElement>(null);
@@ -18,8 +19,21 @@ const HomePage: React.FC = () => {
   const customFabRef = React.useRef<HTMLDivElement>(null);
   const contactRef = React.useRef<HTMLDivElement>(null);
 
-  // Load dynamic images from server
-  const { images: websiteImages, loading: imagesLoading, error: imagesError } = useWebsiteImages();
+  const content = useContent();
+  const { hero, services, mobileWelding, customFab, contact } = content.home;
+  const site = content.site.contact;
+  const mobileWeldingSlideshow = useMediaList('mobile-welding').map((m) => m.url);
+  const customFabrication = useMediaList('custom-fabrication');
+  const projects = React.useMemo(
+    () =>
+      content.home.projects.items.map((p) => ({
+        title: p.title,
+        instagramLink: p.link,
+        images: (p.photos ?? []).map(resolveImage).filter(Boolean),
+      })),
+    [content.home.projects.items],
+  );
+  const websiteImages = { mobileWeldingSlideshow, customFabrication, projects };
 
   // State variables
   const [currentImageIndex, setCurrentImageIndex] = React.useState<number>(0);
@@ -240,7 +254,7 @@ const HomePage: React.FC = () => {
                 className="text-[#f5f5dc] text-xs sm:text-sm font-semibold uppercase tracking-[0.25em] mb-3 md:mb-4 text-left"
                 style={{ textShadow: '0 2px 8px rgba(0,0,0,0.7)' }}
               >
-                Mobile welding &middot; Custom fabrication
+                {hero.eyebrow}
               </motion.p>
 
               <motion.h1
@@ -250,7 +264,12 @@ const HomePage: React.FC = () => {
                 className="text-white uppercase font-bold leading-[0.95] text-left text-[2.5rem] sm:text-6xl lg:text-7xl xl:text-[5.5rem] mb-6 md:mb-8"
                 style={{ fontFamily: "'Barlow Condensed', 'Arial Narrow', sans-serif", textShadow: '0 4px 20px rgba(0,0,0,0.55)' }}
               >
-                Serving Charleston County<br className="hidden sm:block" /> and surrounding areas
+                {hero.tagline.split("\n").map((line, i) => (
+                  <React.Fragment key={i}>
+                    {i > 0 && <><br className="hidden sm:block" /> </>}
+                    {line}
+                  </React.Fragment>
+                ))}
               </motion.h1>
 
               <motion.div
@@ -260,18 +279,18 @@ const HomePage: React.FC = () => {
                 className="flex flex-col sm:flex-row gap-3"
               >
                 <a
-                  href="tel:843-300-9345"
+                  href={telLink(site.phone)}
                   className="bg-[#f5f5dc] hover:bg-white text-black py-4 px-8 rounded-lg transition-colors duration-300 flex items-center justify-center gap-2 font-semibold text-lg"
                 >
                   <Icon icon="lucide:phone" className="w-5 h-5" />
-                  Call 843.300.9345
+                  {hero.callLabel} {dottedPhone(site.phone)}
                 </a>
                 <a
                   href="#contact"
                   className="bg-white/10 hover:bg-white/20 backdrop-blur-sm border border-white/60 text-white py-4 px-8 rounded-lg transition-colors duration-300 flex items-center justify-center gap-2 font-semibold text-lg"
                 >
                   <Icon icon="lucide:mail" className="w-5 h-5" />
-                  Email Us
+                  {hero.emailLabel}
                 </a>
               </motion.div>
             </div>
@@ -296,7 +315,7 @@ const HomePage: React.FC = () => {
         {/* Services Section - Now with Dynamic Images */}
         <section id="services" ref={servicesRef} className="bg-white py-16 w-full">
           <AnimatedElement>
-            <h2 className="text-5xl font-light text-gray-400 text-center mb-2">SERVICES</h2>
+            <h2 className="text-5xl font-light text-gray-400 text-center mb-2">{services.heading}</h2>
           </AnimatedElement>
           <AnimatedElement delay={0.2}>
             <div className="w-full flex justify-center mb-12">
@@ -307,116 +326,17 @@ const HomePage: React.FC = () => {
           <div className="max-w-6xl mx-auto px-6 md:px-4 w-full">
             {/* First row: 3 cards */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8 w-full mb-8">
-              {/* Mobile Welding */}
-              <AnimatedElement delay={0.3} animation="fadeInUp">
-                <div className="bg-gray-100 pb-6 rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
-                  <OptimizedImage
-                    src={websiteImages?.services.heavyEquipment || '/assets/equipmentRepair2.webp'}
-                    alt="Heavy Equipment"
-                    className="w-full h-60 rounded-t-lg"
-                  />
-                  <h3 className="text-center text-blue-400 font-medium mt-4 mb-2">MOBILE WELDING</h3>
-                  <ul className="list-disc pl-10 pr-4">
-                    <li>Heavy Equipment Repair</li>
-                    <li>Farm Equipment Repairs</li>
-                    <li>Dump Truck Bed Repairs</li>
-                  </ul>
-                </div>
-              </AnimatedElement>
-              
-              {/* Trailer & Marine Repairs */}
-              <AnimatedElement delay={0.4} animation="fadeInUp">
-                <div className="bg-gray-100 pb-6 rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
-                  <OptimizedImage
-                    src={websiteImages?.services.trailerMarine || '/assets/DT 2.jpg'}
-                    alt="Trailer"
-                    className="w-full h-60 rounded-t-lg"
-                  />
-                  <h3 className="text-center text-blue-400 font-medium mt-4 mb-2">TRAILER & MARINE REPAIRS</h3>
-                  <ul className="list-disc pl-10 pr-4">
-                    <li>Trailer Fabrication and Repair</li>
-                    <li>Boat Trailer Repairs</li>
-                  </ul>
-                </div>
-              </AnimatedElement>
-              
-              {/* Structural & Fabrication Services */}
-              <AnimatedElement delay={0.5} animation="fadeInUp">
-                <div className="bg-gray-100 pb-6 rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
-                  <OptimizedImage
-                    src={websiteImages?.services.structural || '/assets/Embed.webp'}
-                    alt="Structural"
-                    className="w-full h-60 rounded-t-lg"
-                  />
-                  <h3 className="text-center text-blue-400 font-medium mt-4 mb-2">FABRICATION SERVICES</h3>
-                  <ul className="list-disc pl-10 pr-4">
-                    <li>Architectural Metalwork</li>
-                    <li>Custom Gate and Handrail Fabrication</li>
-                    <li>Custom Awnings and Brackets</li>
-                    <li>Historical Wrought Iron Restoration</li>
-                  </ul>
-                </div>
-              </AnimatedElement>
+              {services.items.slice(0, 3).map((item, i) => (
+                <ServiceCard key={i} item={item} delay={0.3 + i * 0.1} />
+              ))}
             </div>
 
             {/* Second row: 2 cards centered */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 w-full max-w-3xl mx-auto">
-              {/* Industrial & Specialty Repairs */}
-              <AnimatedElement delay={0.6} animation="fadeInUp">
-                <div className="bg-gray-100 pb-6 rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
-                  <OptimizedImage
-                    src={websiteImages?.services.industrial || '/assets/industrial.webp'}
-                    alt="Industrial"
-                    className="w-full h-60 rounded-t-lg"
-                  />
-                  <h3 className="text-center text-blue-400 font-medium mt-4 mb-2">INDUSTRIAL & SPECIALTY REPAIRS</h3>
-                  <ul className="list-disc pl-10 pr-4">
-                    <li>Dumpster / Roll-Off Repairs</li>
-                    <li>Rust Repair / Replacement</li>
-                    <li>Oxygen Acetylene Cutting</li>
-                  </ul>
-                </div>
-              </AnimatedElement>
-              
-              {/* Custom Furniture */}
-              <AnimatedElement delay={0.7} animation="fadeInUp">
-                <div className="bg-gray-100 pb-6 rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
-                  <OptimizedImage
-                    src={websiteImages?.services.furniture || '/assets/MM Side Table.jpeg'}
-                    alt="Custom Furniture"
-                    className="w-full h-60 rounded-t-lg"
-                  />
-                  <h3 className="text-center text-blue-400 font-medium mt-4 mb-2">CUSTOM FURNITURE</h3>
-                  <ul className="list-disc pl-10 pr-4">
-                    <li>Handcrafted Steel & Wood Furniture</li>
-                    <li>Custom Tables & Benches</li>
-                    <li>Built-to-Spec Tables</li>
-                  </ul>
-                </div>
-              </AnimatedElement>
-              
-            </div>
-
-            {/* Custom Painting - Temporarily Hidden */}
-            {false && (
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-8 w-full mt-8">
-                <AnimatedElement delay={0.8} animation="fadeInUp">
-                  <div className="bg-gray-100 pb-6 rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
-                    <OptimizedImage
-                      src={websiteImages?.services.painting || '/assets/painting.JPG'}
-                      alt="Custom Painting"
-                      className="w-full h-60 rounded-t-lg"
-                    />
-                    <h3 className="text-center text-blue-400 font-medium mt-4 mb-2">CUSTOM PAINTING</h3>
-                    <ul className="list-disc pl-10 pr-4">
-                      <li>Industrial Equipment Painting</li>
-                      <li>Fleet & Machinery Repaints</li>
-                      <li>Protective Coatings & Priming</li>
-                      <li>Rust Prevention & Surface Prep</li>
-                      <li>Custom Color Matching & Finishes</li>
-                    </ul>
-                  </div>
-                </AnimatedElement>
+            {services.items.length > 3 && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8 w-full max-w-3xl mx-auto">
+                {services.items.slice(3).map((item, i) => (
+                  <ServiceCard key={i + 3} item={item} delay={0.6 + i * 0.1} />
+                ))}
               </div>
             )}
           </div>
@@ -435,14 +355,10 @@ const HomePage: React.FC = () => {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center w-full">
                     <AnimatedElement animation="fadeInLeft">
                       <div className="bg-white bg-opacity-75 rounded-lg md:rounded-r-lg shadow-lg p-6 md:p-10 max-w-[90%] md:max-w-2xl mx-auto md:mx-0">
-                        <h2 className="text-3xl md:text-5xl font-bold text-center mb-4 md:mb-6 text-gray-800">Mobile Welding</h2>
+                        <h2 className="text-3xl md:text-5xl font-bold text-center mb-4 md:mb-6 text-gray-800">{mobileWelding.heading}</h2>
                         <div className="w-16 h-1 bg-blue-400 mx-auto mb-6 md:mb-8"></div>
                         <p className="text-base md:text-xl text-gray-700 text-center leading-relaxed mb-6 md:mb-8">
-                          Mobile welding offers the flexibility of after-hours repairs to help minimize downtime on your machines. 
-                          We understand how crucial it is to keep your equipment running, so our team is available after 
-                          regular business hours to provide efficient, on-site welding services. Whether it's a last-minute repair or 
-                          an urgent fix, we bring our fully equipped mobile units directly to your location, ensuring that your equipment 
-                          gets back to work quickly and with minimal disruption to your operations.
+                          {mobileWelding.body}
                         </p>
                         
                         {/* Carousel indicators */}
@@ -474,24 +390,19 @@ const HomePage: React.FC = () => {
             <div className="hidden md:block w-full">
               <AnimatedElement animation="fadeInUp" className="float-right ml-0 mb-8">
                 <div className="bg-white bg-opacity-75 rounded-lg shadow-lg p-10 w-[400px]">
-                  <h2 className="text-5xl font-bold text-center mb-6 text-gray-800">Custom Fabrication</h2>
+                  <h2 className="text-5xl font-bold text-center mb-6 text-gray-800">{customFab.heading}</h2>
                   <div className="w-16 h-1 bg-blue-400 mx-auto mb-8"></div>
                   <p className="text-xl text-gray-700 text-center leading-relaxed">
-                    Custom fabrication provides tailored solutions designed to meet your specific project needs with precision and quality. We work closely with you to bring your ideas to life—whether it's building unique components, modifying existing structures, or creating one-of-a-kind pieces from the ground up.
+                    {customFab.body}
                   </p>
                 </div>
               </AnimatedElement>
               
               <AnimatedElement animation="fadeInUp" delay={0.3}>
                 <div className="columns-2 lg:columns-3 gap-4 mr-[420px]">
-                  {websiteImages?.customFabrication?.map((imageSrc, index) => (
-                    <div key={index} className="mb-4">
-                      <OptimizedImage
-                        src={imageSrc}
-                        alt={`Custom Fabrication ${index + 1}`}
-                        className="w-full rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 cursor-pointer"
-                        onClick={() => openImageModal(index)}
-                      />
+                  {customFabrication.map((item, index) => (
+                    <div key={item.url} className="mb-4">
+                      <FabTile item={item} index={index} onOpen={openImageModal} />
                     </div>
                   ))}
                 </div>
@@ -501,23 +412,18 @@ const HomePage: React.FC = () => {
 
             <div className="block md:hidden w-full">
               <AnimatedElement animation="fadeInUp">
-                <h2 className="text-3xl font-bold mb-2">Custom Fabrication</h2>
+                <h2 className="text-3xl font-bold mb-2">{customFab.heading}</h2>
                 <div className="w-20 h-1 bg-blue-400 mb-6"></div>
                 <p className="text-gray-800 leading-relaxed mb-8">
-                  Custom fabrication provides tailored solutions designed to meet your specific project needs with precision and quality.
+                  {customFab.mobileBody}
                 </p>
               </AnimatedElement>
               
               <AnimatedElement animation="fadeInUp" delay={0.3}>
                 <div className="columns-2 gap-4">
-                  {websiteImages?.customFabrication?.slice(0, 6).map((imageSrc, index) => (
-                    <div key={index} className="mb-4">
-                      <OptimizedImage
-                        src={imageSrc}
-                        alt={`Custom Fabrication ${index + 1}`}
-                        className="w-full rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 cursor-pointer"
-                        onClick={() => openImageModal(index)}
-                      />
+                  {customFabrication.slice(0, 6).map((item, index) => (
+                    <div key={item.url} className="mb-4">
+                      <FabTile item={item} index={index} onOpen={openImageModal} />
                     </div>
                   ))}
                 </div>
@@ -529,7 +435,7 @@ const HomePage: React.FC = () => {
         {/* Projects Section - Now with Dynamic Projects */}
         <section id="projects" ref={projectsRef} className="bg-[#f5f5dc] py-16 w-full">
           <AnimatedElement>
-            <h2 className="text-5xl font-light text-gray-400 text-center mb-2">PROJECTS</h2>
+            <h2 className="text-5xl font-light text-gray-400 text-center mb-2">{content.home.projects.heading}</h2>
           </AnimatedElement>
           <AnimatedElement delay={0.2}>
             <div className="w-full flex justify-center mb-12">
@@ -541,7 +447,7 @@ const HomePage: React.FC = () => {
             <div className="columns-2 md:columns-3 gap-4">
               {websiteImages?.projects?.map((project, index) => (
                 <AnimatedElement 
-                  key={project.id} 
+                  key={index}
                   delay={0.3 + index * 0.1} 
                   animation="zoomIn" 
                   className="mb-4"
@@ -569,7 +475,7 @@ const HomePage: React.FC = () => {
                     <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-10 transition-all duration-300 rounded-lg">
                       <div className="absolute bottom-2 left-1/2 transform -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                         <div className="bg-white bg-opacity-90 px-3 py-1 rounded-full text-xs font-medium text-gray-800">
-                          {project.instagramLink ? 'View Project' : project.title}
+                          {project.instagramLink ? content.home.projects.viewLabel : project.title}
                         </div>
                       </div>
                     </div>
@@ -589,7 +495,7 @@ const HomePage: React.FC = () => {
         {/* Contact Section */}
         <section id="contact" ref={contactRef} className="bg-white py-16 w-full">
           <AnimatedElement>
-            <h2 className="text-5xl font-light text-gray-400 text-center mb-2">Reach Out</h2>
+            <h2 className="text-5xl font-light text-gray-400 text-center mb-2">{contact.heading}</h2>
           </AnimatedElement>
           <AnimatedElement delay={0.2}>
             <div className="w-full flex justify-center mb-12">
@@ -600,9 +506,9 @@ const HomePage: React.FC = () => {
           <div className="max-w-6xl mx-auto px-6 md:px-4 w-full">
             <div className="flex flex-col md:flex-row gap-8 w-full">
               <AnimatedElement delay={0.3} animation="fadeInLeft" className="w-full md:w-1/2">
-                <h3 className="text-3xl font-bold mb-4">Contact Us</h3>
+                <h3 className="text-3xl font-bold mb-4">{contact.title}</h3>
                 <p className="text-gray-700 mb-8">
-                  Have a project in mind or need a repair? Fill out the form below and we'll get back to you as soon as possible.
+                  {contact.intro}
                 </p>
                 
                 <div className="space-y-4">
@@ -612,7 +518,7 @@ const HomePage: React.FC = () => {
                     </div>
                     <div>
                       <h4 className="font-bold">Phone</h4>
-                      <p>(843) 300-9345</p>
+                      <p>{site.phone}</p>
                     </div>
                   </div>
                   
@@ -622,7 +528,7 @@ const HomePage: React.FC = () => {
                     </div>
                     <div>
                       <h4 className="font-bold">Email</h4>
-                      <p>michauxmetalworks@gmail.com</p>
+                      <p>{site.email}</p>
                     </div>
                   </div>
                   
@@ -632,7 +538,7 @@ const HomePage: React.FC = () => {
                     </div>
                     <div>
                       <h4 className="font-bold">Instagram</h4>
-                      <p>@michauxmetalworks</p>
+                      <p>{site.instagramHandle}</p>
                     </div>
                   </div>
                 </div>
@@ -698,7 +604,7 @@ const HomePage: React.FC = () => {
                           : 'bg-blue-500 hover:bg-blue-600 text-white disabled:opacity-50'
                       }`}
                     >
-                      {loading ? 'Sending...' : submitSuccess ? 'Success!' : 'Send Message'}
+                      {loading ? 'Sending...' : submitSuccess ? 'Success!' : contact.sendLabel}
                     </button>
                   </div>
                 </div>
@@ -734,13 +640,26 @@ const HomePage: React.FC = () => {
             </button>
 
             <div className="relative w-[90vw] h-[90vh] flex items-center justify-center">
-              <OptimizedImage
-                src={websiteImages.customFabrication[selectedImageIndex]}
-                alt={`Custom Fabrication ${selectedImageIndex + 1}`}
-                className="max-w-full max-h-full rounded-lg"
-                style={{ objectFit: 'contain' }}
-                priority={true}
-              />
+              {websiteImages.customFabrication[selectedImageIndex]?.kind === 'video' ? (
+                <video
+                  key={websiteImages.customFabrication[selectedImageIndex].url}
+                  src={websiteImages.customFabrication[selectedImageIndex].url}
+                  poster={websiteImages.customFabrication[selectedImageIndex].poster}
+                  className="max-w-full max-h-full rounded-lg"
+                  playsInline
+                  preload="metadata"
+                  controls
+                  autoPlay
+                />
+              ) : (
+                <OptimizedImage
+                  src={websiteImages.customFabrication[selectedImageIndex]?.url}
+                  alt={`Custom Fabrication ${selectedImageIndex + 1}`}
+                  className="max-w-full max-h-full rounded-lg"
+                  style={{ objectFit: 'contain' }}
+                  priority={true}
+                />
+              )}
             </div>
 
             <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 text-white bg-black bg-opacity-50 px-3 py-1 rounded-full">
@@ -752,5 +671,51 @@ const HomePage: React.FC = () => {
     </div>
   );
 };
+
+type ServiceItem = ReturnType<typeof useContent>['home']['services']['items'][number];
+
+const ServiceCard: React.FC<{ item: ServiceItem; delay: number }> = ({ item, delay }) => (
+  <AnimatedElement delay={delay} animation="fadeInUp">
+    <div className="bg-gray-100 pb-6 rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
+      {resolveImage(item.photo) && (
+        <OptimizedImage
+          src={resolveImage(item.photo)}
+          alt={item.photoAlt}
+          className="w-full h-60 rounded-t-lg"
+        />
+      )}
+      <h3 className="text-center text-blue-400 font-medium mt-4 mb-2">{item.title}</h3>
+      <ul className="list-disc pl-10 pr-4">
+        {item.bullets.map((b, i) => (
+          <li key={i}>{b}</li>
+        ))}
+      </ul>
+    </div>
+  </AnimatedElement>
+);
+
+/** One Custom Fabrication tile: a photo (click to enlarge) or a video (plays in place). */
+const FabTile: React.FC<{
+  item: ReturnType<typeof useMediaList>[number];
+  index: number;
+  onOpen: (index: number) => void;
+}> = ({ item, index, onOpen }) =>
+  item.kind === 'video' ? (
+    <video
+      src={item.url}
+      poster={item.poster}
+      className="w-full rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 bg-black"
+      playsInline
+      preload="metadata"
+      controls
+    />
+  ) : (
+    <OptimizedImage
+      src={item.url}
+      alt={`Custom Fabrication ${index + 1}`}
+      className="w-full rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 cursor-pointer"
+      onClick={() => onOpen(index)}
+    />
+  );
 
 export default HomePage;

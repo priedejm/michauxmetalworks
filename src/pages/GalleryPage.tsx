@@ -6,69 +6,37 @@ import { motion } from "framer-motion";
 import AnimatedElement from "../components/AnimatedElement";
 import { OptimizedImage, useImagePreloader, LoadingScreen } from '../components/OptimizedImage';
 import HeroBackground from '../components/HeroBackground';
+import { useContent, useMediaList, useSiteData } from '@/cms/SiteData';
 
-interface GalleryImage {
-  id: string;
-  name: string;
-  originalName: string;
-  url: string;
-  path: string;
-  size: number;
-  type: string;
-  width: number;
-  height: number;
-  source: 'uploaded' | 'static';
-  canDelete: boolean;
-  lastModified: string;
-}
+/** Readable name for alt text: "/uploads/gallery/1712_65f1_shop-door.jpg" -> "shop-door.jpg". */
+const nameFromUrl = (url: string) => {
+  const last = url.split("/").pop() ?? "";
+  try {
+    return decodeURIComponent(last).replace(/^d+_[0-9a-f]+_/, "");
+  } catch {
+    return last;
+  }
+};
 
 const GalleryPage: React.FC = () => {
-  // State for dynamic gallery images
-  const [galleryImages, setGalleryImages] = React.useState<GalleryImage[]>([]);
-  const [loading, setLoading] = React.useState(true);
-  const [error, setError] = React.useState<string | null>(null);
+  const { loaded, online, media } = useSiteData();
+  const { text } = useContent().gallery;
+  const items = useMediaList("gallery");
+  const galleryImages = React.useMemo(
+    () => items.map((m) => ({ ...m, id: m.url, originalName: nameFromUrl(m.url) })),
+    [items.map((m) => m.url).join("|")],
+  );
+  // A cached copy renders straight away; only a first visit waits for the server.
+  const loading = !loaded && !("gallery" in media);
+  const error = loaded && !online ? "The server could not be reached." : null;
 
   // Image modal state
   const [selectedImageIndex, setSelectedImageIndex] = React.useState<number | null>(null);
   const [isModalOpen, setIsModalOpen] = React.useState(false);
 
-  // Load gallery images from backend
-  React.useEffect(() => {
-    const loadGalleryImages = async () => {
-      try {
-        console.log('Loading gallery images...');
-        
-        const response = await fetch('/get-gallery-images.php');
-        
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-        }
-        
-        const data = await response.json();
-        
-        if (data.success) {
-          console.log(`Successfully loaded ${data.totalCount} gallery images (${data.uploadedCount} uploaded, ${data.staticCount} static)`);
-          setGalleryImages(data.images);
-          setError(null);
-        } else {
-          throw new Error(data.error || 'Failed to load gallery images');
-        }
-      } catch (err) {
-        console.error('Error loading gallery images:', err);
-        setError(err instanceof Error ? err.message : 'Failed to load gallery images');
-        // Set empty array on error
-        setGalleryImages([]);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    loadGalleryImages();
-  }, []);
-
   // Critical images for preloading (first few visible images)
   const criticalImages = React.useMemo(() => 
-    galleryImages.slice(0, 6).map(img => img.url), 
+    galleryImages.slice(0, 6).filter(img => img.kind === 'image').map(img => img.url),
     [galleryImages]
   );
 
@@ -173,7 +141,7 @@ const GalleryPage: React.FC = () => {
         <div className="bg-[#f0ebd8] mt-16 min-h-[calc(100vh-64px)] overflow-x-hidden">
           <div className="container mx-auto py-12 px-4 overflow-x-hidden">
             <AnimatedElement>
-              <h1 className="text-4xl font-bold text-center mb-2">Gallery</h1>
+              <h1 className="text-4xl font-bold text-center mb-2">{text.heading}</h1>
             </AnimatedElement>
             <AnimatedElement delay={0.2}>
               <div className="w-full flex justify-center mb-4">
@@ -197,8 +165,8 @@ const GalleryPage: React.FC = () => {
               <AnimatedElement delay={0.4}>
                 <div className="text-center text-gray-600 py-12 bg-white bg-opacity-50 rounded-lg max-w-md mx-auto">
                   <Icon icon="lucide:image" className="w-16 h-16 mx-auto text-gray-400 mb-4" />
-                  <h3 className="text-xl font-semibold mb-2">No Images Yet</h3>
-                  <p className="text-gray-500">Gallery images will appear here once they're uploaded.</p>
+                  <h3 className="text-xl font-semibold mb-2">{text.emptyTitle}</h3>
+                  <p className="text-gray-500">{text.emptyText}</p>
                 </div>
               </AnimatedElement>
             ) : (
@@ -214,14 +182,27 @@ const GalleryPage: React.FC = () => {
                     whileHover={{ scale: 1.02 }}
                     onClick={() => openImageModal(index)}
                   >
-                    <OptimizedImage
-                      src={image.url}
-                      alt={image.originalName}
-                      className="w-full rounded-lg"
-                      priority={index < 6}
-                    />
+                    {image.kind === 'video' ? (
+                      <video
+                        src={image.url}
+                        poster={image.poster}
+                        className="w-full rounded-lg bg-black block"
+                        playsInline
+                        preload="metadata"
+                        controls
+                        onClick={(e) => e.stopPropagation()}
+                      />
+                    ) : (
+                      <OptimizedImage
+                        src={image.url}
+                        alt={image.originalName}
+                        className="w-full rounded-lg"
+                        priority={index < 6}
+                      />
+                    )}
 
                     {/* Hover overlay with zoom indicator */}
+                    {image.kind !== 'video' && (
                     <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 transition-all duration-300 rounded-lg flex items-center justify-center">
                       <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                         <div className="bg-white bg-opacity-90 p-2 rounded-full">
@@ -229,6 +210,7 @@ const GalleryPage: React.FC = () => {
                         </div>
                       </div>
                     </div>
+                    )}
                   </motion.div>
                 ))}
               </div>
@@ -272,6 +254,19 @@ const GalleryPage: React.FC = () => {
             </button>
 
             {/* Image - Native img tag for maximum control */}
+            {galleryImages[selectedImageIndex].kind === 'video' ? (
+              <video
+                key={galleryImages[selectedImageIndex].url}
+                src={galleryImages[selectedImageIndex].url}
+                poster={galleryImages[selectedImageIndex].poster}
+                className="rounded-lg"
+                style={{ maxWidth: '100%', maxHeight: '100%', display: 'block', margin: 'auto' }}
+                playsInline
+                preload="metadata"
+                controls
+                autoPlay
+              />
+            ) : (
             <img
               src={galleryImages[selectedImageIndex].url}
               alt={galleryImages[selectedImageIndex].originalName}
@@ -286,6 +281,7 @@ const GalleryPage: React.FC = () => {
                 margin: 'auto'
               }}
             />
+            )}
 
             {/* Image counter only */}
             <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 text-center">

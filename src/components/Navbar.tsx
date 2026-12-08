@@ -2,12 +2,14 @@ import React from "react";
 import { Link as RouterLink, useNavigate } from "react-router-dom";
 import { Icon } from "@iconify/react";
 import { motion } from "framer-motion";
+import { useContent } from "@/cms/SiteData";
 
 const Navbar: React.FC = () => {
   // Add state for mobile menu
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
   const location = window.location.pathname;
   const navigate = useNavigate();
+  const { instagramUrl } = useContent().site.contact;
   
   // Secret admin access state
   const [logoClickCount, setLogoClickCount] = React.useState(0);
@@ -143,7 +145,7 @@ const Navbar: React.FC = () => {
         {/* Mobile Menu Button */}
         <div className="md:hidden flex items-center space-x-4">
           <motion.div whileHover={{ scale: 1.1, rotate: 5 }} transition={{ duration: 0.2 }}>
-            <a href="https://instagram.com/michauxmetalworks" target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="flex text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)]">
+            <a href={instagramUrl} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="flex text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)]">
               <Icon icon="lucide:instagram" className="w-7 h-7" />
             </a>
           </motion.div>
@@ -164,7 +166,7 @@ const Navbar: React.FC = () => {
           transition={{ duration: 0.2 }}
           className="hidden lg:block"
         >
-          <a href="https://instagram.com/michauxmetalworks" target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="flex text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)]">
+          <a href={instagramUrl} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="flex text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)]">
             <Icon icon="lucide:instagram" className="w-7 h-7" />
           </a>
         </motion.div>
