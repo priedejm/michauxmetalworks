@@ -7,6 +7,7 @@ import { motion } from "framer-motion";
 import AnimatedElement from "../components/AnimatedElement";
 import { OptimizedImage, BackgroundImageCarousel } from '../components/OptimizedImage';
 import HeroBackground from '../components/HeroBackground';
+import HeroProgress from '../components/HeroProgress';
 import useWebsiteImages from '../hooks/useWebsiteImages';
 
 const HomePage: React.FC = () => {
@@ -219,74 +220,77 @@ const HomePage: React.FC = () => {
 
   return (
     <div className="relative w-full" style={{touchAction: 'pan-y pinch-zoom'}}>
-      <HeroBackground />
+      <HeroBackground video />
 
       <div className="relative z-10 w-full">
-        <div ref={homeRef}>
+        {/* Navbar + hero always fill exactly one viewport, regardless of navbar height */}
+        <div className="flex flex-col h-screen h-[100dvh] w-full">
+        <div ref={homeRef} className="shrink-0">
           <Navbar />
         </div>
 
         {/* Hero Section */}
-        <div className="relative h-[calc(100vh-80px)] sm:h-[calc(100vh-100px)] md:h-[calc(100vh-120px)] lg:h-[calc(100vh-125px)] text-center w-full">
-          <div className="absolute top-[45%] left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full">
-            <motion.div 
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-              className="px-4 text-center w-full"
-            >
-              <OptimizedImage
-                src="/assets/logos/logo3.webp"
-                alt="Michaux Metalworks Logo"
-                className="w-[60vw] sm:w-[52.5vw] max-w-[40rem] min-w-[300px] sm:min-w-[275px] mx-auto h-auto mb-4"
-                priority={true}
-              />
-              
+        <div className="relative flex-1 min-h-0 text-center w-full">
+          <div className="absolute bottom-0 left-0 w-full px-6 md:px-12 lg:px-20 pb-8 md:pb-12">
+            <div className="max-w-[60rem]">
               <motion.p
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                className="text-white text-lg md:text-xl lg:text-2xl font-medium tracking-wide mb-8 drop-shadow-lg"
-                style={{ textShadow: '2px 2px 4px rgba(0, 0, 0, 0.8)' }}
+                transition={{ duration: 0.8, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+                className="text-[#f5f5dc] text-xs sm:text-sm font-semibold uppercase tracking-[0.25em] mb-3 md:mb-4 text-left"
+                style={{ textShadow: '0 2px 8px rgba(0,0,0,0.7)' }}
               >
-                Serving Charleston county and surrounding areas
+                Mobile welding &middot; Custom fabrication
               </motion.p>
 
-              <motion.div 
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.8, delay: 0.6, ease: [0.22, 1, 0.36, 1] }}
-                className="flex flex-col sm:flex-row justify-center items-center gap-4"
+              <motion.h1
+                initial={{ opacity: 0, y: 30 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.9, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                className="text-white uppercase font-bold leading-[0.95] text-left text-[2.5rem] sm:text-6xl lg:text-7xl xl:text-[5.5rem] mb-6 md:mb-8"
+                style={{ fontFamily: "'Barlow Condensed', 'Arial Narrow', sans-serif", textShadow: '0 4px 20px rgba(0,0,0,0.55)' }}
               >
-                <a 
-                  href="tel:843-300-9345" 
-                  className="bg-[#f5f5dc] hover:bg-[#e5e5c5] text-black py-3 px-6 rounded-lg transition-colors duration-300 flex items-center gap-2 font-medium"
+                Serving Charleston County<br className="hidden sm:block" /> and surrounding areas
+              </motion.h1>
+
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.8, delay: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                className="flex flex-col sm:flex-row gap-3"
+              >
+                <a
+                  href="tel:843-300-9345"
+                  className="bg-[#f5f5dc] hover:bg-white text-black py-4 px-8 rounded-lg transition-colors duration-300 flex items-center justify-center gap-2 font-semibold text-lg"
                 >
                   <Icon icon="lucide:phone" className="w-5 h-5" />
                   Call 843.300.9345
                 </a>
-                <a 
-                  href="#contact" 
-                  className="bg-[#f5f5dc] hover:bg-[#e5e5c5] text-black py-3 px-6 rounded-lg transition-colors duration-300 flex items-center gap-2 font-medium"
+                <a
+                  href="#contact"
+                  className="bg-white/10 hover:bg-white/20 backdrop-blur-sm border border-white/60 text-white py-4 px-8 rounded-lg transition-colors duration-300 flex items-center justify-center gap-2 font-semibold text-lg"
                 >
                   <Icon icon="lucide:mail" className="w-5 h-5" />
                   Email Us
                 </a>
               </motion.div>
-            </motion.div>
+            </div>
           </div>
 
-          <div className="absolute bottom-10 left-1/2 transform -translate-x-1/2">
-            <motion.div 
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.8, delay: 0.8, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <a href="#services">
-                <Icon icon="lucide:chevron-down" className="w-8 h-8 md:w-12 md:h-12 text-white animate-bounce" />
-              </a>
-            </motion.div>
-          </div>
+          {/* Clip progress + scroll cue, bottom-right */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.8, delay: 0.8 }}
+            className="hidden md:flex absolute bottom-12 right-12 lg:right-20 flex-col items-end gap-4"
+          >
+            <HeroProgress />
+            <a href="#services" className="flex items-center gap-3 text-[#f5f5dc] text-xs font-semibold uppercase tracking-[0.25em]" style={{ textShadow: '0 2px 8px rgba(0,0,0,0.7)' }}>
+              Scroll
+              <Icon icon="lucide:chevron-down" className="w-5 h-5" />
+            </a>
+          </motion.div>
+        </div>
         </div>
 
         {/* Services Section - Now with Dynamic Images */}

@@ -76,14 +76,10 @@ const Navbar: React.FC = () => {
       >
         <div className="flex items-center cursor-pointer" onClick={handleLogoClick}>
           <img 
-            src="/assets/logos/logo1.webp" 
+            src="/assets/logos/logo2-tan.webp" 
             alt="Michaux Metalworks Logo" 
-            className="h-[10vw] max-h-28 min-h-16 w-auto mr-4"
+            className="h-[4.5rem] sm:h-24 lg:h-32 w-auto ml-2 sm:ml-4 lg:ml-8 drop-shadow-[0_2px_6px_rgba(0,0,0,0.6)]"
           />
-          <div className="text-gray-700 hidden min-[601px]:block">
-            <div className="text-2xl md:text-3xl font-bold">MICHAUX</div>
-            <div className="text-2xl md:text-3xl font-bold">METALWORKS</div>
-          </div>
         </div>
         
         {/* Desktop Navigation */}
@@ -91,7 +87,7 @@ const Navbar: React.FC = () => {
           <motion.div whileHover={{ scale: 1.05 }} transition={{ duration: 0.2 }}>
             <button 
               onClick={() => navigateToSection('mobile-welding')} 
-              className="text-white text-lg font-bold uppercase hover:text-blue-200 transition-colors"
+              className="text-white text-lg font-bold uppercase hover:text-blue-200 transition-colors [text-shadow:0_2px_6px_rgba(0,0,0,0.6)]"
             >
               Mobile Welding
             </button>
@@ -99,24 +95,24 @@ const Navbar: React.FC = () => {
           <motion.div whileHover={{ scale: 1.05 }} transition={{ duration: 0.2 }}>
             <button 
               onClick={() => navigateToSection('custom-fabrication')} 
-              className="text-white text-lg font-bold uppercase hover:text-blue-200 transition-colors"
+              className="text-white text-lg font-bold uppercase hover:text-blue-200 transition-colors [text-shadow:0_2px_6px_rgba(0,0,0,0.6)]"
             >
               Custom Fabrication
             </button>
           </motion.div>
           <motion.div whileHover={{ scale: 1.05 }} transition={{ duration: 0.2 }}>
-            <RouterLink to="/gallery" className="text-white text-lg font-bold uppercase hover:text-blue-200 transition-colors">Gallery</RouterLink>
+            <RouterLink to="/gallery" className="text-white text-lg font-bold uppercase hover:text-blue-200 transition-colors [text-shadow:0_2px_6px_rgba(0,0,0,0.6)]">Gallery</RouterLink>
           </motion.div>
           <motion.div whileHover={{ scale: 1.05 }} transition={{ duration: 0.2 }}>
-            <RouterLink to="/about" className="text-white text-lg font-bold uppercase hover:text-blue-200 transition-colors">About</RouterLink>
+            <RouterLink to="/about" className="text-white text-lg font-bold uppercase hover:text-blue-200 transition-colors [text-shadow:0_2px_6px_rgba(0,0,0,0.6)]">About</RouterLink>
           </motion.div>
           <motion.div whileHover={{ scale: 1.05 }} transition={{ duration: 0.2 }}>
-            <RouterLink to="/shop" className="text-white text-lg font-bold uppercase hover:text-blue-200 transition-colors">Shop</RouterLink>
+            <RouterLink to="/shop" className="text-white text-lg font-bold uppercase hover:text-blue-200 transition-colors [text-shadow:0_2px_6px_rgba(0,0,0,0.6)]">Shop</RouterLink>
           </motion.div>
           <motion.div whileHover={{ scale: 1.05 }} transition={{ duration: 0.2 }}>
             <button 
               onClick={() => navigateToSection('contact')} 
-              className="text-white text-lg font-bold uppercase hover:text-blue-200 transition-colors"
+              className="text-white text-lg font-bold uppercase hover:text-blue-200 transition-colors [text-shadow:0_2px_6px_rgba(0,0,0,0.6)]"
             >
               Reach Out!
             </button>
@@ -126,18 +122,18 @@ const Navbar: React.FC = () => {
         {/* Medium Screen Navigation (md but not lg) */}
         <div className="hidden md:flex lg:hidden space-x-4">
           <motion.div whileHover={{ scale: 1.05 }} transition={{ duration: 0.2 }}>
-            <RouterLink to="/gallery" className="text-white text-base font-bold uppercase hover:text-blue-200 transition-colors">Gallery</RouterLink>
+            <RouterLink to="/gallery" className="text-white text-base font-bold uppercase hover:text-blue-200 transition-colors [text-shadow:0_2px_6px_rgba(0,0,0,0.6)]">Gallery</RouterLink>
           </motion.div>
           <motion.div whileHover={{ scale: 1.05 }} transition={{ duration: 0.2 }}>
-            <RouterLink to="/about" className="text-white text-base font-bold uppercase hover:text-blue-200 transition-colors">About</RouterLink>
+            <RouterLink to="/about" className="text-white text-base font-bold uppercase hover:text-blue-200 transition-colors [text-shadow:0_2px_6px_rgba(0,0,0,0.6)]">About</RouterLink>
           </motion.div>
           <motion.div whileHover={{ scale: 1.05 }} transition={{ duration: 0.2 }}>
-            <RouterLink to="/shop" className="text-white text-base font-bold uppercase hover:text-blue-200 transition-colors">Shop</RouterLink>
+            <RouterLink to="/shop" className="text-white text-base font-bold uppercase hover:text-blue-200 transition-colors [text-shadow:0_2px_6px_rgba(0,0,0,0.6)]">Shop</RouterLink>
           </motion.div>
           <motion.div whileHover={{ scale: 1.05 }} transition={{ duration: 0.2 }}>
             <button 
               onClick={() => navigateToSection('contact')} 
-              className="text-white text-base font-bold uppercase hover:text-blue-200 transition-colors"
+              className="text-white text-base font-bold uppercase hover:text-blue-200 transition-colors [text-shadow:0_2px_6px_rgba(0,0,0,0.6)]"
             >
               Contact
             </button>
@@ -147,8 +143,8 @@ const Navbar: React.FC = () => {
         {/* Mobile Menu Button */}
         <div className="md:hidden flex items-center space-x-4">
           <motion.div whileHover={{ scale: 1.1, rotate: 5 }} transition={{ duration: 0.2 }}>
-            <a href="https://instagram.com/michauxmetalworks" target="_blank" rel="noopener noreferrer">
-              <Icon icon="logos:instagram-icon" className="w-7 h-7" />
+            <a href="https://instagram.com/michauxmetalworks" target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="flex text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)]">
+              <Icon icon="lucide:instagram" className="w-7 h-7" />
             </a>
           </motion.div>
           <button 
@@ -168,8 +164,8 @@ const Navbar: React.FC = () => {
           transition={{ duration: 0.2 }}
           className="hidden lg:block"
         >
-          <a href="https://instagram.com/michauxmetalworks" target="_blank" rel="noopener noreferrer">
-            <Icon icon="logos:instagram-icon" className="w-7 h-7" />
+          <a href="https://instagram.com/michauxmetalworks" target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="flex text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)]">
+            <Icon icon="lucide:instagram" className="w-7 h-7" />
           </a>
         </motion.div>
         
@@ -196,21 +192,21 @@ const Navbar: React.FC = () => {
               </button>
               <RouterLink 
                 to="/gallery" 
-                className="text-white text-lg font-bold uppercase hover:text-blue-200 transition-colors"
+                className="text-white text-lg font-bold uppercase hover:text-blue-200 transition-colors [text-shadow:0_2px_6px_rgba(0,0,0,0.6)]"
                 onClick={() => setMobileMenuOpen(false)}
               >
                 Gallery
               </RouterLink>
               <RouterLink 
                 to="/about" 
-                className="text-white text-lg font-bold uppercase hover:text-blue-200 transition-colors"
+                className="text-white text-lg font-bold uppercase hover:text-blue-200 transition-colors [text-shadow:0_2px_6px_rgba(0,0,0,0.6)]"
                 onClick={() => setMobileMenuOpen(false)}
               >
                 About
               </RouterLink>
               <RouterLink 
                 to="/shop" 
-                className="text-white text-lg font-bold uppercase hover:text-blue-200 transition-colors"
+                className="text-white text-lg font-bold uppercase hover:text-blue-200 transition-colors [text-shadow:0_2px_6px_rgba(0,0,0,0.6)]"
                 onClick={() => setMobileMenuOpen(false)}
               >
                 Shop
